@@ -59,13 +59,16 @@
 }
 
 // the fold of an open foldable held with it across the screen, CGRectNull for none
+// (older SDKs lack the reserved-region API: portrait then always splits by the screen's shape)
 - (CGRect)fold {
+#if defined(__IPHONE_27_1) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_1
     if (@available(iOS 27.1, *)) {
         const CGFloat width = self.bounds.size.width;
         for (UIViewReservedRegion* r in [self reservedRegionsOfKind:UIViewReservedRegionKind.divisionRegionKind]) {
             if (r.active && r.frame.size.width >= 0.9 * width) return r.frame;
         }
     }
+#endif
     return CGRectNull;
 }
 

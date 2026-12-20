@@ -19,7 +19,8 @@ A native arm64 build of the Enter the Matrix Remastered static recompilation for
 
 ## What you need
 
-- A Mac with Apple silicon, macOS 14 or later, with **Xcode**, **CMake** (3.25+), **Ninja** and **Python 3** (`brew install cmake ninja`)
+- A Mac with Apple silicon, macOS 14 or later, with **Xcode**, **CMake** (3.28+), **Ninja** and **Python 3** (`brew install cmake ninja`)
+- The launcher's two fonts, installed for your user: `brew install --cask font-barlow-semi-condensed font-jetbrains-mono`
 - For iPhone / iPad: an Apple ID signed in to Xcode and a device running iOS 17 or later
 - **Your own Enter the Matrix disc image: Xbox, USA, Rev 1** (about 5.2 GB `.iso`). The build checks the extracted `default.xbe`; any other version is rejected
 
@@ -90,7 +91,7 @@ In the launcher choose **LOAD GAME FILE → CHOOSE ISO**, or copy the ISO into `
 
 If you only want the app on your own device, `scripts/apple/make_ipa.sh` does steps 2 to 5b in one go and leaves a signed `EnterTheMatrix.ipa` in the repository root:
 
-1. Install Xcode, then `brew install cmake ninja`.
+1. Install Xcode, then `brew install cmake ninja && brew install --cask font-barlow-semi-condensed font-jetbrains-mono`.
 2. Open Xcode → **Settings → Accounts**, add your Apple ID, select your team and click **Manage Certificates → + → Apple Development** (once).
 3. Run, with the path of your own **Xbox USA Rev 1** disc image:
    ```sh

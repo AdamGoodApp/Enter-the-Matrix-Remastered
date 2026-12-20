@@ -29,8 +29,20 @@ done
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 
+# everything the build needs, checked before the long downloads
 for tool in xcodebuild cmake ninja python3; do
     command -v "$tool" > /dev/null || { echo "Missing $tool. Install Xcode, then: brew install cmake ninja" >&2; exit 1; }
+done
+cmake_version="$(cmake --version | sed -n 's/^cmake version \([0-9]*\.[0-9]*\).*/\1/p')"
+if [[ "$(printf '%s\n3.28\n' "$cmake_version" | sort -V | head -1)" != 3.28 ]]; then
+    echo "CMake $cmake_version is too old; 3.28 or later is needed: brew upgrade cmake" >&2
+    exit 1
+fi
+for font in BarlowSemiCondensed-SemiBold.ttf JetBrainsMono-Regular.ttf; do
+    if [[ ! -f "$HOME/Library/Fonts/$font" ]]; then
+        echo "Missing font $font: brew install --cask font-barlow-semi-condensed font-jetbrains-mono" >&2
+        exit 1
+    fi
 done
 
 if [[ -z "$team" ]]; then

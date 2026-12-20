@@ -66,6 +66,9 @@ set(XBE_BUNDLE_ID com.adamgoodapp.enterthematrix CACHE STRING "the iOS app's bun
 set(XBE_DEVELOPMENT_TEAM V7DQ232ZW4 CACHE STRING "the Apple developer team that signs the iOS app")
 option(XBE_WITHOUT_HD_PACK "build without the HD texture pack (before scripts/apple/bake_hd_pack.sh ran)" OFF)
 
+if(CMAKE_VERSION VERSION_LESS 3.28)
+    message(FATAL_ERROR "The Apple build links MoltenVK.xcframework directly, which needs CMake 3.28 or later")
+endif()
 if(NOT EXISTS ${XBE_MOLTENVK_XCFRAMEWORK})
     message(FATAL_ERROR "${XBE_MOLTENVK_XCFRAMEWORK} is missing: run scripts/apple/fetch_deps.sh")
 endif()
