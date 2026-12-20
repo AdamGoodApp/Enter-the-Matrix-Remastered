@@ -1,0 +1,83 @@
+# Builds a personal iPhone/iPad IPA from YOUR OWN disc on YOUR OWN Mac (a self-hosted runner).
+#
+# The IPA contains game code translated from the disc, so this workflow never uploads it: no artifact, no release.
+# The finished IPA is copied to a folder on the runner Mac. Install it on your own device (see README, "Installing").
+#
+# Runner setup: Settings -> Actions -> Runners -> New self-hosted runner -> macOS ARM64, on a Mac with Xcode signed in
+# to your Apple account. Set your team and bundle id first (README, step 5b).
+name: Personal iOS build (self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso_path:
+        description: Absolute path of your Xbox USA Rev 1 .iso on the runner Mac
+        required: true
+        type: string
+      hd_pack:
+        description: Bake and include the HD texture pack (about 2.5 GB more)
+        type: boolean
+        default: true
+      output_dir:
+        description: Folder on the runner Mac that receives the IPA
+        type: string
+        default: ~/EnterTheMatrix-builds
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-ios-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Only the repository owner may start it; forks and pull requests never run on your Mac.
+    if: github.actor == github.repository_owner
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false # keeps game/out (dependencies, HD pack, build tree) between runs
+
+      - name: Check the disc image
+        env:
+          ISO: ${{ inputs.iso_path }}
+        run: |
+          if [[ ! -f "$ISO" ]]; then
+            echo "::error::No disc image at $ISO on this runner"
+            exit 1
+          fi
+
+      - name: Fetch dependencies
+        run: scripts/apple/fetch_deps.sh
+
+      - name: Translate the game from the disc
+        env:
+          ISO: ${{ inputs.iso_path }}
+        run: scripts/apple/prepare_game.sh "$ISO"
+
+      - name: Bake the HD texture pack
+        if: inputs.hd_pack
+        run: |
+          if [[ -f game/out/hdpack/hd.pack ]]; then
+            echo "Using the existing game/out/hdpack/hd.pack"
+          else
+            scripts/apple/bake_hd_pack.sh
+          fi
+
+      - name: Build and export the IPA
+        env:
+          XBE_WITHOUT_HD_PACK: ${{ inputs.hd_pack && 'OFF' || 'ON' }}
+        run: scripts/apple/build_ios.sh
+
+      - name: Copy the IPA to the output folder
+        env:
+          OUT: ${{ inputs.output_dir }}
+        run: |
+          out="${OUT/#\~/$HOME}"
+          mkdir -p "$out"
+          dest="$out/EnterTheMatrix-$(git rev-parse --short HEAD).ipa"
+          cp "game/out/ios/Enter the Matrix.ipa" "$dest"
+          echo "IPA: $dest" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -62,6 +62,8 @@ set(XBE_HD_ALIASES ${XBE_GAME_DIR}/out/hdpack/aliases.txt CACHE FILEPATH "the HD
 set(XBE_LAUNCHER_MUSIC ${XBE_DEPS_DIR}/win/EnterTheMatrixRemastered/launcher/music.mp3 CACHE FILEPATH "the launcher's music")
 set(XBE_FONT_BOLD $ENV{HOME}/Library/Fonts/BarlowSemiCondensed-SemiBold.ttf CACHE FILEPATH "the launcher's font")
 set(XBE_FONT_MONO $ENV{HOME}/Library/Fonts/JetBrainsMono-Regular.ttf CACHE FILEPATH "the launcher's fixed width font")
+set(XBE_BUNDLE_ID com.adamgoodapp.enterthematrix CACHE STRING "the iOS app's bundle identifier")
+set(XBE_DEVELOPMENT_TEAM V7DQ232ZW4 CACHE STRING "the Apple developer team that signs the iOS app")
 option(XBE_WITHOUT_HD_PACK "build without the HD texture pack (before scripts/apple/bake_hd_pack.sh ran)" OFF)
 
 if(NOT EXISTS ${XBE_MOLTENVK_XCFRAMEWORK})
@@ -196,8 +198,8 @@ function(add_xbe_image target xbe config partitions game_dir)
     set_target_properties(${target} PROPERTIES
         OUTPUT_NAME EnterTheMatrix
         MACOSX_BUNDLE_INFO_PLIST ${plist}
-        XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER com.adamgoodapp.enterthematrix
-        XCODE_ATTRIBUTE_DEVELOPMENT_TEAM V7DQ232ZW4
+        XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER ${XBE_BUNDLE_ID}
+        XCODE_ATTRIBUTE_DEVELOPMENT_TEAM ${XBE_DEVELOPMENT_TEAM}
         XCODE_ATTRIBUTE_CODE_SIGN_STYLE Automatic
         XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
         XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME AppIcon

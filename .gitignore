@@ -9,6 +9,7 @@
 !/docs/
 !/game/
 !/scripts/
+!/.github/
 
 /game/*.log
 /research/*
@@ -26,6 +27,9 @@ __pycache__/
 *.xbe
 *.zip
 *.user_bak
+
+# Personal builds made from your disc (scripts/apple/make_ipa.sh)
+*.ipa
 
 # Achievement progress (runtime state)
 /achievements.json

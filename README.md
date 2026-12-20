@@ -68,17 +68,13 @@ In the launcher choose **LOAD GAME FILE → CHOOSE ISO**, or copy the ISO into `
 
 ### 5b. Build for iPhone / iPad
 
-1. Set your own bundle id and team: `PRODUCT_BUNDLE_IDENTIFIER` and `DEVELOPMENT_TEAM` in `game/sdk/cmake/XbeRecompApple.cmake`, and `teamID` in `game/apple/ExportOptions.plist`.
+1. Pick your signing team and a bundle id of your own (find the team ID in Xcode → Settings → Accounts, or at developer.apple.com → Membership).
 2. Build and export:
    ```sh
-   scripts/apple/build_ios.sh
+   XBE_DEVELOPMENT_TEAM=<TEAMID> XBE_BUNDLE_ID=com.you.enterthematrix scripts/apple/build_ios.sh
    ```
    The result is `game/out/ios/Enter the Matrix.ipa` and an archive under `game/out/ios/`.
-3. Install on a connected device:
-   ```sh
-   xcrun devicectl list devices
-   xcrun devicectl device install app --device <DEVICE-ID> game/out/ios/EnterTheMatrix.xcarchive/Products/Applications/EnterTheMatrix.app
-   ```
+3. Install it on your device: see [Installing (sideloading) your build](#installing-sideloading-your-build).
 4. Open the app once so it creates its folder, then copy your ISO to the device, either:
    - **Finder** → your iPhone → **Files** → drag the `.iso` onto **Enter the Matrix**, or the **Files** app → On My iPhone → Enter the Matrix, or
    - from the Mac:
@@ -89,6 +85,48 @@ In the launcher choose **LOAD GAME FILE → CHOOSE ISO**, or copy the ISO into `
        --destination "Documents/Enter the Matrix (USA) (Rev 1).iso"
      ```
    The launcher switches to **GAME FILE: LOADED** within seconds. You can instead use **LOAD GAME FILE** to pick the ISO, or its folder, anywhere in Files.
+
+## Quick start: one command for an iPhone / iPad IPA
+
+If you only want the app on your own device, `scripts/apple/make_ipa.sh` does steps 2 to 5b in one go and leaves a signed `EnterTheMatrix.ipa` in the repository root:
+
+1. Install Xcode, then `brew install cmake ninja`.
+2. Open Xcode → **Settings → Accounts**, add your Apple ID, select your team and click **Manage Certificates → + → Apple Development** (once).
+3. Run, with the path of your own **Xbox USA Rev 1** disc image:
+   ```sh
+   scripts/apple/make_ipa.sh "/path/to/Enter the Matrix (USA) (Rev 1).iso"
+   ```
+   Options: `--no-hd` leaves out the HD textures (smaller and quicker), `--team TEAMID` picks the signing team when you have several, `--bundle-id com.you.enterthematrix` sets the bundle id. By default the team comes from your Apple Development certificate and the bundle id is `com.<team>.enterthematrix`.
+4. Install `EnterTheMatrix.ipa` as below, then copy your ISO to the device (step 5b, item 4).
+
+The first run downloads about 3 GB and bakes the HD pack, which takes a while; later runs reuse both.
+
+## Installing (sideloading) your build
+
+There are no downloadable IPAs. The app's executable contains game code translated from the disc, so every IPA is a personal build made from your own copy and is not for sharing. The game data (models, levels, sound, films) still comes from your ISO at run time, which is why the app needs the ISO even after it is built.
+
+Once you have the IPA (`EnterTheMatrix.ipa` from the quick start, or `game/out/ios/Enter the Matrix.ipa`), install it with one of these:
+
+- **devicectl (Xcode command line).** Connect the device by cable or the same Wi-Fi, turn on **Settings → Privacy & Security → Developer Mode** on the device, then:
+  ```sh
+  xcrun devicectl list devices
+  xcrun devicectl device install app --device <DEVICE-ID> game/out/ios/EnterTheMatrix.xcarchive/Products/Applications/EnterTheMatrix.app
+  ```
+- **Xcode.** **Window → Devices and Simulators**, select the device, click **+** under Installed Apps and choose the `.ipa`.
+- **AltStore / SideStore.** Copy the `.ipa` to the device and open it in AltStore or SideStore, which re-sign it with your Apple ID. A free Apple ID signs apps for 7 days only. The app asks for the Extended Virtual Addressing and Increased Memory Limit entitlements; if a re-signing tool drops them the game may fail to start, so the Xcode routes above are the safest.
+
+The first launch may need **Settings → General → VPN & Device Management → trust** your developer certificate.
+
+## Automated personal builds (GitHub Actions)
+
+`.github/workflows/build-ios.yml` builds the IPA on **your own Mac** registered as a self-hosted runner, from a disc image already on that Mac. It never uploads the IPA (no artifacts, no releases); the IPA is copied to a folder on the runner.
+
+1. In your fork: **Settings → Actions → Runners → New self-hosted runner**, choose macOS / ARM64 and follow the steps on a Mac that has Xcode signed in to your Apple account.
+2. Set your team and bundle id (step 5b) and push.
+3. **Actions → Personal iOS build (self-hosted) → Run workflow**, enter the absolute path of your `.iso` on that Mac, whether to include the HD pack, and the output folder (default `~/EnterTheMatrix-builds`).
+4. The run summary prints the IPA's path. Install it as described above.
+
+Only the repository owner can start it, and it never runs for pull requests or forks.
 
 ## Playing
 
