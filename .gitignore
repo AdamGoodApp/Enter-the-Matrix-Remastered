@@ -1,0 +1,32 @@
+# Only our own source, scripts and notes are tracked.
+# Game data, recompiled game code, disassembly, dumps and captures never are.
+/*
+!/.gitignore
+!/BUGS.md
+!/README.md
+!/LICENSE
+!/recomplauncher.json
+!/docs/
+!/game/
+!/scripts/
+
+/game/*.log
+/research/*
+/research/evidence/*
+
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.obj
+*.pdb
+*.dmp
+*.trace
+*.xbx
+*.xbe
+*.zip
+*.user_bak
+
+# Achievement progress (runtime state)
+/achievements.json
+/game/achievements.json

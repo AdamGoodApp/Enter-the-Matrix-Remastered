@@ -1,0 +1,27 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Enter the Matrix Remastered",
+  "repo": "TheRealAfsan/Enter-the-Matrix-Remastered",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your disc image (.iso) of Enter the Matrix for the original Xbox, USA release (Rev 1).",
+      "formats": [{ "type": "file", "extensions": ["iso"] }]
+    }
+  ],
+  "prepare": {
+    "program": ["EnterTheMatrix.exe"],
+    "args": ["--prepare", "--game", "{input:game}"],
+    "label": "Check your disc and prepare the game for this PC"
+  },
+  "start": {
+    "program": ["EnterTheMatrix.exe"],
+    "args": ["--no-launcher"]
+  },
+  "saves": ["{install}/hdd"],
+  "folders": {
+    "saves": [{ "path": "{install}/hdd" }],
+    "logs": [{ "path": "{install}/logs" }]
+  }
+}
