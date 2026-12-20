@@ -1773,15 +1773,21 @@ bool RunLauncher() {
             c.Text(40, y, 22, kGrey, what);
             c.Text(40 + c.Width(what, 22), y, 22, kWhite, who);
         };
+#if defined(_WIN32)
         made(934, "Developed by ", "Twilight Orchard");
+#else
+        made(934, "iOS port by ", "AdamGoodApp");
+#endif
         made(962, "Created by ", "TheRealAfsan");
         char version[32];
         std::snprintf(version, sizeof(version), "Version %s", kVersion);
         c.Text(40, 1002, 20, kGrey, version);
+#if defined(_WIN32)
         c.Right(540, 936, 18, kGrey, "TheRealAfsan");
         const float tra = c.Width("TR", 52), a_w = c.Width("A", 52);
         c.Glow(540 - tra - a_w, 954, 52, kWhite, "TR");
         c.Glow(540 - a_w, 954, 52, kGreen, "A");
+#endif
 
         Anim(vmark, 0.55f, 0, 90);
         // centre art
