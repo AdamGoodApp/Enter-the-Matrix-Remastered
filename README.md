@@ -53,7 +53,7 @@ This extracts `default.xbe` into `game/assets/`, checks it is the USA Rev 1 exec
 scripts/apple/bake_hd_pack.sh
 ```
 
-This compresses the HD textures to ASTC into `game/out/hdpack/hd.pack`. Skip it and configure with `-DXBE_WITHOUT_HD_PACK=ON` for a smaller app without HD textures.
+This compresses the HD textures to ASTC into `game/out/hdpack/hd.pack`. To skip it, build without HD textures: add `-DXBE_WITHOUT_HD_PACK=ON` to the Mac `cmake --preset macos` command, or run the iOS build as `XBE_WITHOUT_HD_PACK=ON scripts/apple/build_ios.sh`.
 
 ### 5a. Build for Mac
 
